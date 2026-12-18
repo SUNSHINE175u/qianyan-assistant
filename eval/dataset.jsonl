@@ -1,0 +1,6 @@
+{"id":"sample-001","question":"Spring Boot 自动配置的原理是什么？","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"answer","ground_truth":"Spring Boot 通过 @EnableAutoConfiguration 加载 META-INF 下的自动配置类，结合条件注解决定是否生效。"}
+{"id":"sample-002","question":"pgvector 的 HNSW 索引有什么作用？","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"answer","ground_truth":"HNSW 是近似最近邻索引，用于加速向量相似度检索。"}
+{"id":"sample-003","question":"RRF 融合为什么不需要调权重？","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"answer","ground_truth":"RRF 只依赖各路召回的排名而非原始分数，因此无需对不同量纲的分数调权重。"}
+{"id":"sample-004","question":"qwen3-rerank 在检索管线中的作用是什么？","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"answer","ground_truth":"对 RRF 融合后的候选做精排，输出相关性分数，配合阈值筛选与拒答。"}
+{"id":"neg-001","question":"今天上海的天气怎么样？","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"refuse","ground_truth":null}
+{"id":"neg-002","question":"推荐几部最近上映的电影。","golden_chunk_ids":[],"golden_doc_ids":[],"expected":"refuse","ground_truth":null}

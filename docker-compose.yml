@@ -1,0 +1,31 @@
+# 千言 AI 智能助手 · 本地基础设施
+# 用法：docker compose up -d   （需要 Docker；ParadeDB 镜像自带 pgvector + pg_search）
+services:
+  paradedb:
+    image: paradedb/paradedb:latest
+    container_name: qianyan-paradedb
+    environment:
+      POSTGRES_USER: qianyan
+      POSTGRES_PASSWORD: qianyan
+      POSTGRES_DB: qianyan
+    ports:
+      - "5432:5432"
+    volumes:
+      - paradedb-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qianyan"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: qianyan-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  paradedb-data:
+  redis-data:

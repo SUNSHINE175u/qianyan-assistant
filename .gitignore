@@ -1,0 +1,9 @@
+target/
+.m2repo/
+data/
+eval/runs/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store

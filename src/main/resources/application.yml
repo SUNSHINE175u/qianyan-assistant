@@ -1,0 +1,113 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: qianyan-assistant
+  datasource:
+    # ParadeDB（PostgreSQL 发行版，含 pgvector + pg_search）
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:qianyan}
+    username: ${DB_USER:qianyan}
+    password: ${DB_PASSWORD:qianyan}
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: always            # 首次启动自动建表建索引（IF NOT EXISTS，幂等）
+      schema-locations: classpath:db/schema.sql
+      continue-on-error: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3s
+  mail:
+    host: ${SMTP_HOST:smtp.example.com}
+    port: ${SMTP_PORT:465}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.ssl.enable: true
+      mail.smtp.auth: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+qianyan:
+  # ---- Qwen / DashScope 模型接入 ----
+  qwen:
+    api-key: ${DASHSCOPE_API_KEY:}
+    base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    chat-model: qwen-plus
+    streaming-chat-model: qwen-plus
+    embedding-model: text-embedding-v4
+    embedding-dimensions: 1024
+    temperature: 0.3
+    timeout-seconds: 60
+    rerank:
+      # DashScope 原生 rerank 端点（非 OpenAI 兼容协议）
+      url: https://dashscope.aliyuncs.com/api/v1/services/rerank/text-rerank/text-rerank
+      model: qwen3-rerank
+      timeout-seconds: 5
+
+  # ---- 两阶段混合检索管线 ----
+  retrieval:
+    recall-top-k: 20          # 双路各召回 Top 20
+    rrf-k: 60                 # RRF 融合常数
+    rerank-candidates: 30     # 融合后送精排的候选上限
+    rerank-threshold: 0.35    # 精排阈值 τ（拒答第一道闸门，评测集标定）
+    max-results: 5            # 最终最多返回 5 条
+    recall-timeout-ms: 3000   # 单路召回超时
+    cache-ttl-seconds: 900    # 检索缓存 TTL
+    bm25-fields: "title_path || ' ' || content"   # pg_search 索引字段表达式
+    debug-enabled: true       # /api/kb/search 返回全链路 trace
+
+  # ---- 入库（kb-curator 执行端） ----
+  ingestion:
+    dup-threshold: 0.55       # 查重阈值 τ_dup ≥ τ
+    qa-max-pairs: 8           # 单次入库最多整理出的 QA 对数
+    chunk-min-chars: 100
+    chunk-max-chars: 1500
+    doc-storage-dir: ./data/docs    # Markdown 原文落盘目录
+
+  # ---- Agent ----
+  agent:
+    max-tool-loops: 5         # 工具循环上限，防死循环
+    memory-window: 20         # 会话记忆滑动窗口
+    memory-ttl-hours: 24
+
+  # ---- Agent Skills ----
+  skills:
+    dir: ./skills             # 技能目录（SKILL.md：frontmatter 元数据 + 正文）
+
+  # ---- MCP（Streamable HTTP 外部工具服务） ----
+  mcp:
+    enabled: true
+    url: ${MCP_SEARCH_URL:http://localhost:3000/mcp}
+    timeout-seconds: 8
+    tool-name-prefix: ""      # 可选前缀，避免与本地工具重名
+
+  # ---- 邮件安全边界 ----
+  mail:
+    from: ${SMTP_USER:assistant@example.com}
+    whitelist: []             # 收件人白名单；为空表示不限制（生产必须配置）
+    require-confirm: true     # 发送前需用户显式确认
+
+  # ---- Ragas 评测侧车 ----
+  eval:
+    dataset-path: ./eval/dataset.jsonl
+    output-dir: ./eval/runs
+    python-executable: python
+    sidecar-script: ./eval/ragas_eval.py
+    refusal-markers:          # 拒答话术识别（负样本判定用）
+      - "知识库未覆盖"
+      - "无法回答"
+      - "没有相关资料"
+      - "未找到相关"
+
+logging:
+  level:
+    com.qianyan.assistant: INFO
+    dev.langchain4j: INFO
