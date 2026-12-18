@@ -1,0 +1,9 @@
+# 镜像加速覆盖文件：显式前缀直连加速站，绕过 daemon.json 的 registry-mirrors 机制。
+# 适用：配置了 registry-mirrors 但不生效（snap 版 Docker、配置未加载等）或加速源回退失败时。
+# 用法：docker compose -f docker-compose.yml -f docker-compose.mirror.yml up -d
+# 若 daocloud 不通，把下面两处前缀换成 docker.1ms.run 或 docker.xuanyuan.me 再试。
+services:
+  paradedb:
+    image: docker.m.daocloud.io/paradedb/paradedb:latest
+  redis:
+    image: docker.m.daocloud.io/library/redis:7-alpine

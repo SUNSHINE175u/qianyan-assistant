@@ -9,9 +9,12 @@ services:
       POSTGRES_PASSWORD: qianyan
       POSTGRES_DB: qianyan
     ports:
-      - "5432:5432"
+      # 宿主机端口可配：端口冲突时在 .env 写 DB_PORT=15432（应用侧同步用 DB_PORT）
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - paradedb-data:/var/lib/postgresql/data
+      # latest 基于 PG18，数据目录为 /var/lib/postgresql/18/docker，
+      # 按官方文档挂载父目录 /var/lib/postgresql 才能正确持久化（兼容旧版本 PG）
+      - paradedb-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U qianyan"]
       interval: 5s
@@ -22,7 +25,7 @@ services:
     image: redis:7-alpine
     container_name: qianyan-redis
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     volumes:
       - redis-data:/data
 

@@ -48,6 +48,10 @@ qianyan-assistant/
 docker compose up -d        # ParadeDB(5432) + Redis(6379)
 ```
 
+> **端口冲突**：宿主机 5432 被占用（如预装 PostgreSQL）时，在 `.env` 写 `DB_PORT=15432`，
+> 应用启动时同样设置 `DB_PORT=15432`。国内拉镜像失败可用显式前缀覆盖文件：
+> `docker compose -f docker-compose.yml -f docker-compose.mirror.yml up -d`。
+
 > 首次启动会自动执行 `src/main/resources/db/schema.sql`（建表 + 双索引，幂等）。
 > **注意**：BM25 索引的中文分词器名（`chinese_compatible`）随 ParadeDB 版本变化，
 > 若建索引报错，请按所装版本文档调整 `schema.sql` 中的 tokenizer。
